@@ -1,0 +1,584 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna EDUCLASS BAHASA JAWA (satu guru-admin dan murid).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 256 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["teacher", "student"] },
+        "nis": { "type": "string", "maxLength": 40 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "ClassRoom": {
+      "title": "ClassRoom",
+      "description": "Kelas atau rombongan belajar Bahasa Jawa yang dikelola oleh guru-admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "gradeLevel": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "rombel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "academicYear": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "semester": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "schedule": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "inviteCode": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9\\-]+$" },
+        "curriculumType": { "type": "string", "maxLength": 120 },
+        "archived": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "gradeLevel", "rombel", "academicYear", "semester", "inviteCode", "archived", "createdAt", "updatedAt"]
+    },
+    "InviteCode": {
+      "title": "InviteCode",
+      "description": "Pemetaan kode undangan ke kelas untuk proses bergabung murid.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "className": { "type": "string", "maxLength": 120 },
+        "gradeLevel": { "type": "string", "maxLength": 20 },
+        "rombel": { "type": "string", "maxLength": 40 },
+        "academicYear": { "type": "string", "maxLength": 20 },
+        "semester": { "type": "string", "maxLength": 20 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "classId", "className", "active", "createdAt"]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Keanggotaan murid pada kelas tertentu (ID deterministik studentUid_classId).",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "studentEmail": { "type": "string", "maxLength": 256 },
+        "nis": { "type": "string", "maxLength": 40 },
+        "absenNumber": { "type": "integer" },
+        "phone": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "inviteCode": { "type": "string", "maxLength": 24 },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "classId", "studentName", "status", "joinedAt", "updatedAt"]
+    },
+    "RosterEntry": {
+      "title": "RosterEntry",
+      "description": "Data daftar murid yang diinput/diimpor guru (manual atau Excel/CSV) sebelum atau sesudah murid menautkan akun Google.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "nis": { "type": "string", "maxLength": 40 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "absenNumber": { "type": "integer" },
+        "email": { "type": "string", "maxLength": 256 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "linkedUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "fullName", "absenNumber", "status", "createdAt", "updatedAt"]
+    },
+    "CurriculumUnit": {
+      "title": "CurriculumUnit",
+      "description": "Struktur CP, TP, ATP, Lingkup Materi, KKTP, dan insersi Kurikulum Berbasis Cinta.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "gradeLevel": { "type": "string", "maxLength": 20 },
+        "phase": { "type": "string", "maxLength": 20 },
+        "semester": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "bab": { "type": "string", "maxLength": 100 },
+        "topic": { "type": "string", "maxLength": 120 },
+        "meetingNumber": { "type": "integer" },
+        "element": { "type": "string", "maxLength": 80 },
+        "cp": { "type": "string", "maxLength": 3000 },
+        "tp": { "type": "string", "maxLength": 3000 },
+        "atp": { "type": "string", "maxLength": 3000 },
+        "indicator": { "type": "string", "maxLength": 2000 },
+        "kktp": { "type": "string", "maxLength": 1000 },
+        "cintaValues": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "semester", "topic", "tp", "createdAt", "updatedAt"]
+    },
+    "Material": {
+      "title": "Material",
+      "description": "Materi dan media pembelajaran Bahasa Jawa per kelas.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "semester": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "bab": { "type": "string", "maxLength": 120 },
+        "topic": { "type": "string", "maxLength": 120 },
+        "meetingNumber": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "contentBody": { "type": "string", "maxLength": 30000 },
+        "aksaraJawaText": { "type": "string", "maxLength": 5000 },
+        "mediaType": { "type": "string", "maxLength": 40 },
+        "externalUrl": { "type": "string", "maxLength": 1000 },
+        "attachmentName": { "type": "string", "maxLength": 200 },
+        "attachmentDataUrl": { "type": "string", "maxLength": 600000 },
+        "starterQuestion": { "type": "string", "maxLength": 2000 },
+        "reflectionPrompt": { "type": "string", "maxLength": 2000 },
+        "teacherNotes": { "type": "string", "maxLength": 2000 },
+        "mandatory": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "publishDate": { "type": "string", "maxLength": 40 },
+        "inMediaBank": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "semester", "topic", "title", "mandatory", "published", "createdAt", "updatedAt"]
+    },
+    "MaterialRead": {
+      "title": "MaterialRead",
+      "description": "Penanda materi telah dibaca dan refleksi murid.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "materialId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reflectionNote": { "type": "string", "maxLength": 3000 },
+        "readAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "classId", "materialId", "readAt"]
+    },
+    "InteractiveMedia": {
+      "title": "InteractiveMedia",
+      "description": "Modul media ajar interaktif Bahasa Jawa buatan guru per kelas.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "activityType": { "type": "string", "maxLength": 60 },
+        "topic": { "type": "string", "maxLength": 120 },
+        "difficulty": { "type": "string", "enum": ["Mudah", "Sedang", "Sulit"] },
+        "hint": { "type": "string", "maxLength": 1000 },
+        "items": { "type": "array" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "title", "activityType", "difficulty", "published", "createdAt"]
+    },
+    "InteractiveScore": {
+      "title": "InteractiveScore",
+      "description": "Skor latihan interaktif murid.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "activityId": { "type": "string", "maxLength": 128 },
+        "activityTitle": { "type": "string", "maxLength": 200 },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "activityId", "score", "maxScore", "completedAt"]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "Tugas Bahasa Jawa untuk kelas tertentu.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "instructions": { "type": "string", "maxLength": 10000 },
+        "topic": { "type": "string", "maxLength": 120 },
+        "tpCode": { "type": "string", "maxLength": 80 },
+        "submissionMode": { "type": "string", "enum": ["text", "file", "link", "objective", "group"] },
+        "weight": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "allowLate": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "title", "submissionMode", "maxScore", "dueDate", "published", "createdAt", "updatedAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Pengumpulan tugas oleh murid.",
+      "type": "object",
+      "properties": {
+        "assignmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "textAnswer": { "type": "string", "maxLength": 20000 },
+        "linkUrl": { "type": "string", "maxLength": 1000 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "fileDataUrl": { "type": "string", "maxLength": 600000 },
+        "groupMembers": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["terkumpul", "terlambat", "perlu_revisi", "dinilai"] },
+        "score": { "type": "number" },
+        "teacherFeedback": { "type": "string", "maxLength": 5000 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "gradedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["assignmentId", "classId", "studentUid", "studentName", "status", "submittedAt"]
+    },
+    "QuestionBankItem": {
+      "title": "QuestionBankItem",
+      "description": "Butir soal Bahasa Jawa pada bank soal guru-admin.",
+      "type": "object",
+      "properties": {
+        "topic": { "type": "string", "maxLength": 120 },
+        "gradeLevel": { "type": "string", "maxLength": 20 },
+        "semester": { "type": "string", "maxLength": 20 },
+        "element": { "type": "string", "maxLength": 80 },
+        "indicator": { "type": "string", "maxLength": 500 },
+        "cognitiveLevel": { "type": "string", "enum": ["LOTS", "MOTS", "HOTS"] },
+        "difficulty": { "type": "string", "enum": ["Mudah", "Sedang", "Sulit"] },
+        "questionType": { "type": "string", "enum": ["pg", "pg_kompleks", "benar_salah", "menjodohkan", "isian", "esai"] },
+        "stimulus": { "type": "string", "maxLength": 5000 },
+        "aksaraText": { "type": "string", "maxLength": 2000 },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "options": { "type": "array" },
+        "correctAnswer": { "type": "string", "maxLength": 2000 },
+        "explanation": { "type": "string", "maxLength": 3000 },
+        "points": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["topic", "cognitiveLevel", "difficulty", "questionType", "prompt", "points", "createdAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Kuis atau ujian Bahasa Jawa untuk kelas tertentu.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "quizType": { "type": "string", "enum": ["kuis", "uts", "uas", "latihan"] },
+        "topic": { "type": "string", "maxLength": 120 },
+        "durationMinutes": { "type": "integer" },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "endDate": { "type": "string", "maxLength": 40 },
+        "maxAttempts": { "type": "integer" },
+        "shuffleQuestions": { "type": "boolean" },
+        "kktp": { "type": "number" },
+        "questions": { "type": "array" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "title", "quizType", "durationMinutes", "kktp", "questions", "published", "createdAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Hasil pengerjaan kuis/ujian oleh murid.",
+      "type": "object",
+      "properties": {
+        "quizId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "objectiveScore": { "type": "number" },
+        "essayScore": { "type": "number" },
+        "totalScore": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "passedKktp": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["submitted", "graded"] },
+        "teacherFeedback": { "type": "string", "maxLength": 3000 },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quizId", "classId", "studentUid", "studentName", "totalScore", "maxScore", "status", "submittedAt"]
+    },
+    "AttendanceSession": {
+      "title": "AttendanceSession",
+      "description": "Sesi presensi digital token dan QR Code per kelas dan pertemuan.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "meetingNumber": { "type": "integer" },
+        "topic": { "type": "string", "maxLength": 200 },
+        "date": { "type": "string", "maxLength": 40 },
+        "token": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "qrSecret": { "type": "string", "minLength": 6, "maxLength": 64 },
+        "expiresAtMs": { "type": "integer" },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "meetingNumber", "date", "token", "qrSecret", "expiresAtMs", "status", "createdAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Catatan kehadiran murid per sesi (ID deterministik studentUid_sessionId).",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Hadir", "Izin", "Sakit", "Alpa", "Terlambat"] },
+        "method": { "type": "string", "enum": ["token", "qr", "manual"] },
+        "tokenUsed": { "type": "string", "maxLength": 64 },
+        "note": { "type": "string", "maxLength": 500 },
+        "recordedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "classId", "studentUid", "studentName", "date", "status", "method", "recordedAt"]
+    },
+    "GradeRecord": {
+      "title": "GradeRecord",
+      "description": "Rekap penilaian pengetahuan, keterampilan, praktik, dan rubrik Bahasa Jawa.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "semester": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "topic": { "type": "string", "maxLength": 120 },
+        "tpCode": { "type": "string", "maxLength": 80 },
+        "category": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 200 },
+        "score": { "type": "number" },
+        "weight": { "type": "number" },
+        "kktp": { "type": "number" },
+        "achievementDesc": { "type": "string", "maxLength": 2000 },
+        "followUpNote": { "type": "string", "maxLength": 2000 },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "studentUid", "studentName", "semester", "category", "title", "score", "published", "updatedAt"]
+    },
+    "RemedialRecord": {
+      "title": "RemedialRecord",
+      "description": "Catatan remedial, pengayaan, dan tindak lanjut ketercapaian TP.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "tpCode": { "type": "string", "maxLength": 80 },
+        "topic": { "type": "string", "maxLength": 120 },
+        "programType": { "type": "string", "enum": ["Remedial", "Pengayaan"] },
+        "initialScore": { "type": "number" },
+        "activityTitle": { "type": "string", "maxLength": 200 },
+        "followUpScore": { "type": "number" },
+        "achieved": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "studentUid", "studentName", "programType", "initialScore", "activityTitle", "achieved", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Pengumuman kelas dan notifikasi pembelajaran.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "category": { "type": "string", "maxLength": 60 },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "title", "content", "category", "createdAt"]
+    },
+    "DiscussionMessage": {
+      "title": "DiscussionMessage",
+      "description": "Forum pertanyaan dan komentar materi per kelas.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "materialId": { "type": "string", "maxLength": 128 },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderRole": { "type": "string", "enum": ["teacher", "student"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "senderUid", "senderName", "senderRole", "content", "createdAt"]
+    },
+    "PrivateMessage": {
+      "title": "PrivateMessage",
+      "description": "Pesan privat antara guru-admin dan satu murid tertentu.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderRole": { "type": "string", "enum": ["teacher", "student"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "studentUid", "senderUid", "senderName", "senderRole", "content", "createdAt"]
+    },
+    "TeachingJournal": {
+      "title": "TeachingJournal",
+      "description": "Jurnal mengajar, refleksi, dan arsip perangkat pembelajaran guru Bahasa Jawa.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "meetingNumber": { "type": "integer" },
+        "date": { "type": "string", "maxLength": 40 },
+        "semester": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "academicYear": { "type": "string", "maxLength": 20 },
+        "topic": { "type": "string", "maxLength": 120 },
+        "docType": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "activities": { "type": "string", "maxLength": 15000 },
+        "reflection": { "type": "string", "maxLength": 5000 },
+        "followUp": { "type": "string", "maxLength": 5000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "date", "semester", "topic", "title", "createdAt", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Agenda pembelajaran, jadwal mengajar, ujian, dan tenggat tugas.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "eventType": { "type": "string", "enum": ["Mengajar", "Presensi", "Tugas", "Ujian", "Materi", "Agenda"] },
+        "date": { "type": "string", "maxLength": 40 },
+        "startTime": { "type": "string", "maxLength": 20 },
+        "endTime": { "type": "string", "maxLength": 20 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "title", "eventType", "date", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Pencatatan perubahan penting dan aktivitas sistem.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 256 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetType": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "targetType", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil akun guru-admin dan murid (hanya diakses pemilik atau guru-admin)."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Dokumen penanda akun guru-admin utama."
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/ClassRoom" },
+      "description": "Daftar kelas Bahasa Jawa yang dikelola guru-admin."
+    },
+    "/classes/{classId}/curriculumUnits/{unitId}": {
+      "schema": { "$ref": "#/entities/CurriculumUnit" },
+      "description": "Perangkat CP, TP, ATP, dan Kurikulum Berbasis Cinta per kelas."
+    },
+    "/classes/{classId}/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/Material" },
+      "description": "Materi pembelajaran Bahasa Jawa per kelas."
+    },
+    "/classes/{classId}/interactiveMedia/{mediaId}": {
+      "schema": { "$ref": "#/entities/InteractiveMedia" },
+      "description": "Media ajar interaktif per kelas."
+    },
+    "/classes/{classId}/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/Assignment" },
+      "description": "Tugas Bahasa Jawa per kelas."
+    },
+    "/classes/{classId}/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Kuis dan ujian Bahasa Jawa per kelas."
+    },
+    "/classes/{classId}/attendanceSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AttendanceSession" },
+      "description": "Sesi presensi token dan QR Code per kelas."
+    },
+    "/classes/{classId}/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Pengumuman per kelas."
+    },
+    "/classes/{classId}/discussions/{messageId}": {
+      "schema": { "$ref": "#/entities/DiscussionMessage" },
+      "description": "Forum pertanyaan dan komentar materi per kelas."
+    },
+    "/classes/{classId}/calendarEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Kalender agenda pembelajaran per kelas."
+    },
+    "/inviteCodes/{code}": {
+      "schema": { "$ref": "#/entities/InviteCode" },
+      "description": "Kode undangan kelas untuk bergabung murid."
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": { "$ref": "#/entities/Enrollment" },
+      "description": "Registrasi murid ke kelas dengan ID deterministik studentUid_classId."
+    },
+    "/rosterEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/RosterEntry" },
+      "description": "Daftar data murid per kelas yang dikelola dan diimpor oleh guru-admin."
+    },
+    "/materialReads/{readId}": {
+      "schema": { "$ref": "#/entities/MaterialRead" },
+      "description": "Status materi dibaca dan refleksi murid."
+    },
+    "/interactiveScores/{scoreId}": {
+      "schema": { "$ref": "#/entities/InteractiveScore" },
+      "description": "Skor latihan interaktif murid."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Pengumpulan tugas oleh murid."
+    },
+    "/questionBank/{questionId}": {
+      "schema": { "$ref": "#/entities/QuestionBankItem" },
+      "description": "Bank soal Bahasa Jawa milik guru-admin."
+    },
+    "/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Hasil pengerjaan kuis dan ujian murid."
+    },
+    "/attendanceRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Catatan presensi murid per sesi."
+    },
+    "/gradeRecords/{gradeId}": {
+      "schema": { "$ref": "#/entities/GradeRecord" },
+      "description": "Rekap nilai dan rubrik murid."
+    },
+    "/remedialRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/RemedialRecord" },
+      "description": "Data remedial dan pengayaan murid."
+    },
+    "/privateMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/PrivateMessage" },
+      "description": "Pesan privat guru-murid."
+    },
+    "/teachingJournals/{journalId}": {
+      "schema": { "$ref": "#/entities/TeachingJournal" },
+      "description": "Jurnal mengajar dan arsip administrasi guru."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Log audit aktivitas penting."
+    }
+  }
+}

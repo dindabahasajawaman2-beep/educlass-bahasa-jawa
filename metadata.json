@@ -1,0 +1,6 @@
+{
+  "name": "EDUCLASS BAHASA JAWA",
+  "description": "Sinau Basa, Nguri-uri Budaya — Learning Management System Bahasa Jawa terpadu untuk satu guru-admin dan seluruh kelas serta murid.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
