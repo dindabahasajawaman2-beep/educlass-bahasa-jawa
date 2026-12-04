@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', 'Noto Sans Javanese', system-ui, sans-serif;
+    --font-sans: 'DM Sans', 'Noto Sans Javanese', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-javanese: 'Noto Sans Javanese', 'Javanese Text', 'Tuladha Jejeg', sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.font-javanese {
+  font-family: var(--font-javanese);
+  line-height: 2;
+  letter-spacing: 0.01em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
